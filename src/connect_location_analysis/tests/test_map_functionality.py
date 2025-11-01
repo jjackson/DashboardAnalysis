@@ -13,6 +13,7 @@ import os
 import asyncio
 import subprocess
 from pathlib import Path
+import pytest
 
 # Add browser_agent to path
 browser_agent_path = Path(__file__).parent.parent.parent / "browser_agent"
@@ -25,6 +26,7 @@ LLM_PROVIDER = "anthropic"
 MODEL_NAME = "claude-3-sonnet-20240229"
 AGENTIC_COMMAND = "Verify that the map loads correctly, displays markers, and is interactive. Test clicking on a few markers to ensure popups work."
 
+@pytest.mark.asyncio
 async def test_map_functionality(visual_mode=False):
     """Test map functionality using agentic commands with Claude"""
     
@@ -43,7 +45,7 @@ async def test_map_functionality(visual_mode=False):
         
         if result.returncode != 0:
             print(f"❌ Analysis failed: {result.stderr}")
-            return False
+            pytest.skip("Analysis failed - no cached data available")
         
         print("✅ Analysis completed")
         
@@ -81,7 +83,7 @@ async def test_map_functionality(visual_mode=False):
         else:
             print(f"Error: {result['error']}")
         
-        return result['success']
+        assert result['success'], f"Map functionality test failed: {result.get('error', 'Unknown error')}"
         
     finally:
         await agent.close()

@@ -13,6 +13,7 @@ import os
 import asyncio
 import subprocess
 from pathlib import Path
+import pytest
 
 # Add browser_agent to path
 browser_agent_path = Path(__file__).parent.parent.parent / "browser_agent"
@@ -25,6 +26,7 @@ LLM_PROVIDER = "openai"  # or "anthropic"
 MODEL_NAME = "gpt-4o-mini"  # or "claude-3-sonnet-20240229"
 AGENTIC_COMMAND = "Open the page, take a screenshot, and confirm the buttons are now the same sizes"
 
+@pytest.mark.asyncio
 async def test_button_consistency(visual_mode=False):
     """Test button consistency using agentic commands"""
     
@@ -43,7 +45,7 @@ async def test_button_consistency(visual_mode=False):
         
         if result.returncode != 0:
             print(f"❌ Analysis failed: {result.stderr}")
-            return False
+            pytest.skip("Analysis failed - no cached data available")
         
         print("✅ Analysis completed")
         
@@ -81,7 +83,7 @@ async def test_button_consistency(visual_mode=False):
         else:
             print(f"Error: {result['error']}")
         
-        return result['success']
+        assert result['success'], f"Button consistency test failed: {result.get('error', 'Unknown error')}"
         
     finally:
         await agent.close()

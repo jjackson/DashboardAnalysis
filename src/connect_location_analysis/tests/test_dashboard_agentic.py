@@ -15,6 +15,7 @@ import asyncio
 import subprocess
 from pathlib import Path
 from datetime import datetime
+import pytest
 
 # Add browser_agent to path
 browser_agent_path = Path(__file__).parent.parent.parent / "browser_agent"
@@ -23,9 +24,9 @@ sys.path.append(str(browser_agent_path))
 from browser_utils import (
     setup_browser_agent, 
     execute_custom_agentic_test,
-    test_dashboard_functionality_agentic,
-    take_screenshot_agentic,
-    verify_ui_elements_agentic
+    run_dashboard_functionality_check,
+    capture_screenshot,
+    check_ui_elements
 )
 
 class DashboardAgenticTest:
@@ -113,7 +114,7 @@ class DashboardAgenticTest:
         print(f"🌐 Testing URL: {file_url}")
         
         # Run comprehensive agentic test
-        result = await test_dashboard_functionality_agentic(self.agent, file_url)
+        result = await run_dashboard_functionality_check(self.agent, file_url)
         
         print(f"✅ Basic test completed. Success: {result['overall_success']}")
         return result
@@ -203,6 +204,17 @@ class DashboardAgenticTest:
             await self.cleanup()
         
         return results
+
+@pytest.mark.asyncio
+async def test_dashboard_comprehensive():
+    """Pytest test function for comprehensive dashboard testing"""
+    # Check if API key is available
+    if not os.environ.get('BROWSER_USE_API_KEY'):
+        pytest.skip("BROWSER_USE_API_KEY environment variable not set")
+    
+    test = DashboardAgenticTest(use_cached_data=True, visual_mode=False)
+    results = await test.run_comprehensive_test()
+    assert results['overall_success'], f"Dashboard test failed: {results.get('error', 'Unknown error')}"
 
 async def main():
     """Main test function"""
